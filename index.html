@@ -5,23 +5,23 @@
 <meta name="claude:search" content="A simple to-do app. Make groups, give each one a deadline, and see them on the home page with the days left, soonest first. Each group holds boards with To do, Working and Done columns, and cards move between them by dragging or by a big checkbox. Cards can hold checklists. Soft pastel colour blocks. Also known as a kanban board, task board or a simpler Trello.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f3f4f6);--soft:light-dark(#efefed,#1b2028);--card:light-dark(#fff,#2a313c);--dim:light-dark(#595959,#a9b0bb)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#1e1e2e,#f3f4f6);--soft:light-dark(#eff1f5,#1b2028);--card:light-dark(#fff,#2a313c);--dim:light-dark(#5c5f77,#a9b0bb);--a:light-dark(#1e66f5,#89b4fa)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,p{margin:0}h1{font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.05;overflow-wrap:anywhere}
 button,input,textarea,select{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:8px;padding:0 16px;background:var(--soft);font-weight:600;cursor:pointer}
-button.main{background:var(--ink);color:var(--bg)}
-:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+::placeholder{color:var(--dim);opacity:1}button.main{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--dim);border-radius:8px;background:var(--card)}
 .wrap{max-width:1240px;margin:auto;padding:24px max(16px,4vw)}
 .row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.c0,.c1,.c2,.c3,.c4{--t:#1c2230}.c0{--c:light-dark(#cfe0f7,#a9c3e6)}.c1{--c:light-dark(#ddd6f3,#bfb4e0)}.c2{--c:light-dark(#cfe8dc,#a8d0bd)}.c3{--c:light-dark(#f7dccb,#e6bda6)}.c4{--c:light-dark(#f3e7c4,#dccb98)}
+[class*=" c"].g,#top{--t:#11111b}.c0{--c:#89b4fa}.c1{--c:#cba6f7}.c2{--c:#a6e3a1}.c3{--c:#fab387}.c4{--c:#f9e2af}.c5{--c:#94e2d5}.c6{--c:#f5c2e7}
 button,.g,.card,.col,.ck i,input,textarea,select,#top{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
 button:active{transform:scale(.96)}.g:active{transform:scale(.99)}
 @media(hover:hover){button:hover{filter:brightness(.94)}.g:hover{transform:translateY(-2px);filter:none}.card:hover{box-shadow:0 3px 10px #0004}}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes grow{from{transform:scaleX(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 main:not([hidden]){animation:rise .3s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -30,9 +30,8 @@ main:not([hidden]){animation:rise .3s cubic-bezier(.2,.8,.2,1)}
 #groups{display:grid;gap:10px;margin-top:22px}
 .g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;width:100%;padding:18px 22px;text-align:left;background:var(--c);color:var(--t);border-radius:12px;font-weight:400}
 .g:first-child{padding-block:34px}.g b{display:block;font-size:24px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.g:first-child b{font-size:32px}
-.g .n{font-size:44px;font-weight:800;line-height:1;text-align:right}.g:first-child .n{font-size:68px}.g .n small{display:block;font-size:15px;font-weight:600;margin-top:4px}
-.bar{grid-column:1/-1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--t) 28%,transparent);overflow:hidden}.enter .bar i{animation:grow .6s cubic-bezier(.2,.8,.2,1)}.bar i{transform-origin:left;display:block;height:100%;background:var(--t)}
-.empty{background:light-dark(#cfe0f7,#a9c3e6);color:#1c2230;border-radius:12px;padding:clamp(32px,8vw,80px) 24px;text-align:center}.empty h2{font-size:32px;font-weight:800;line-height:1.1}.empty p{margin:10px 0 22px}.empty button{background:#fff;color:#111}
+.n{font-size:44px;font-weight:800;line-height:1;text-align:right}.g:first-child .n{font-size:68px}.n small{display:block;font-size:15px;font-weight:600;margin-top:4px}
+.empty{background:#89b4fa;color:#11111b;border-radius:12px;padding:clamp(32px,8vw,80px) 24px;text-align:center}.empty h2{font-size:32px;font-weight:800;line-height:1.1}.empty p{margin:10px 0 22px}.empty button{background:#fff;color:#111}
 #note{margin-top:16px;color:var(--dim)}
 </style>
 <main id="home"><div class="wrap">
@@ -42,25 +41,25 @@ main:not([hidden]){animation:rise .3s cubic-bezier(.2,.8,.2,1)}
 </div></main>
 
 <style>
-#top{background:var(--c);color:var(--t)}#top button{background:color-mix(in srgb,var(--t) 18%,transparent)}#top .wrap{padding-block:16px 24px}#top h1{margin-top:18px}#gdue{font-size:18px;margin-top:6px}
+#top{background:var(--c);color:var(--t)}#top button{background:color-mix(in srgb,var(--t) 18%,transparent)}#top .wrap{padding-block:16px 24px}.when{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:18px}#gleft{flex:none;font-size:clamp(44px,9vw,68px)}#gdue{font-size:18px;margin-top:6px}
 #tabs{display:flex;flex-wrap:wrap;gap:8px}#tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px;align-items:start}
-.col{background:var(--soft);border-radius:12px;padding:12px}.col.over{background:color-mix(in srgb,#0a5cff 22%,var(--soft))}.card.drag{opacity:.35}.col h2{font-size:18px;font-weight:800;display:flex;justify-content:space-between;padding:2px 4px 10px}.col h2 span{color:var(--dim);font-weight:600}
+.col{background:var(--soft);border-radius:12px;padding:12px}.col.over{background:color-mix(in srgb,var(--a) 22%,var(--soft))}.card.drag{opacity:.35}.col h2{font-size:18px;font-weight:800;display:flex;justify-content:space-between;padding:2px 4px 10px}.col h2 span{color:var(--dim);font-weight:600}
 .col{min-height:112px}.list{display:grid;align-content:start;gap:8px}.list+form{margin-top:10px}.ghost{position:fixed;margin:0;pointer-events:none;z-index:3}
 .card{background:var(--card);border-radius:8px;cursor:grab;box-shadow:0 1px 2px #0003}
 .card{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:start}
-.card .ck{background:none;padding:8px 0 8px 10px;min-height:46px;width:46px}.ck i{display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--dim);border-radius:7px}.ck:hover i{border-color:#0a5cff}
+.card .ck{background:none;padding:8px 0 8px 10px;min-height:46px;width:46px}.ck i{display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--dim);border-radius:7px}.ck:hover i{border-color:var(--a)}
 .ck svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.col[data-c="2"] .ck i{background:#007a43;border-color:#007a43;color:#fff}
+.col[data-c="2"] .ck i{background:light-dark(#40a02b,#a6e3a1);border-color:light-dark(#40a02b,#a6e3a1);color:light-dark(#fff,#11111b)}
 .card .e{padding:11px 10px;min-height:46px;overflow-wrap:anywhere;white-space:pre-wrap;border-radius:8px;cursor:pointer}
 .sub{grid-column:1/-1;padding:0 10px 8px 16px}.sub label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;overflow-wrap:anywhere;cursor:pointer}
-input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;margin:3px 0 0;padding:0;accent-color:#0a5cff}
+input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;margin:3px 0 0;padding:0;accent-color:var(--a)}
 .sub :checked+span{color:var(--dim);text-decoration:line-through}
 .col[data-c="2"] .e{color:var(--dim);text-decoration:line-through}
 @media(max-width:560px){#cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main id="group" hidden>
-<div id="top"><div class="wrap"><div class="row"><button id="back">All groups</button><button id="editgroup">Edit group</button></div><h1 id="gname"></h1><p id="gdue"></p></div></div>
+<div id="top"><div class="wrap"><div class="row"><button id="back">All groups</button><button id="editgroup">Edit group</button></div><div class="when"><div><h1 id="gname"></h1><p id="gdue"></p></div><div class="n" id="gleft"></div></div></div></div>
 <div class="wrap"><div class="row"><div id="tabs"></div><button id="editboard">Edit board</button></div>
 <div id="noboard" class="empty" style="margin-top:18px" hidden><h2>No boards here</h2><p>Add one to start putting tasks in.</p><button id="addboard2">New board</button></div>
 <div id="cols">
@@ -77,6 +76,10 @@ dialog[open],dialog[open]::backdrop{opacity:1;transform:none}
 dialog h2{font-size:24px;font-weight:800}dialog label{display:block;margin-top:14px;font-weight:600}dialog label>*{margin-top:5px;font-weight:400}dialog{max-height:calc(100dvh - 32px);overflow:auto}
 dialog form>.row{margin-top:24px}textarea{resize:vertical;display:block}#l-list{margin-top:18px}#items>div{display:grid;grid-template-columns:20px minmax(0,1fr) 44px;gap:10px;align-items:center;margin-top:10px}#items input[type=checkbox]{width:20px;height:20px;margin:0}#items button{padding:0;display:grid;place-items:center}#items svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}#d-add{margin:10px 0 0 30px;width:calc(100% - 84px)}
 #del{color:light-dark(#b3120d,#ff8d88)}
+/* titles match the days-left number, dates match the text under it */
+.g,#top{--big:clamp(30px,6vw,44px)}.g:first-child,#top{--big:clamp(38px,9vw,68px)}
+.g,.when{align-items:end}.g b,.g .n,.g:first-child b,.g:first-child .n,#top h1,#gleft{font-size:var(--big);font-weight:800;line-height:1.05}
+.g>span:first-child,#top #gdue,.n small{font-size:15px;font-weight:600;line-height:1.3}.g b{margin:0}#top h1{margin:0}#top #gdue,.n small,.g:first-child .n small{margin-top:4px}.g b{margin-bottom:4px}
 #toast{animation:rise .25s cubic-bezier(.2,.8,.2,1);position:fixed;inset:auto 16px 16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}#toast button{background:none;text-decoration:underline}
 </style>
 <dialog id="dlg" aria-labelledby="d-title"><form id="d-form">
@@ -112,7 +115,7 @@ let db=null,cur=null,board=null,ed=null,undo=null,tt,saved=null,drag=null,items=
 const ARROW='<svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',TICK='<svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg>';
 const listOf=c=>Array.isArray(c?.list)?c.list:[];
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-const color=g=>'c'+(Math.abs(g.color|0)%5);
+const color=g=>'c'+(Math.abs(g.color|0)%7);
 const day=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
 const left=s=>{const n=new Date();return Math.round((day(s)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
 const nice=s=>day(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'long',year:'numeric'});
@@ -139,17 +142,18 @@ function render(){
 }
 function drawHome(){
   $('note').hidden=true;$('newgroup').hidden=!S.groups.length;
-  const a=S.groups.map(g=>{const c=cardsOf(g),d=c.filter(x=>x.col===2).length;return{g,t:c.length,d,fin:c.length>0&&d===c.length}});
+  const a=S.groups.map(g=>{const c=cardsOf(g),d=c.filter(x=>x.col===2).length;return{g,fin:c.length>0&&d===c.length}});
   a.sort((x,y)=>x.fin-y.fin||(String(x.g.due)<String(y.g.due)?-1:1));
   const old=new Map(all('.g').map(e=>[e.dataset.g,e.getBoundingClientRect()])),still=!$('home').classList.contains('enter');
-  const ch=fill($('groups'),a.length?a.map(({g,t,d,fin})=>{const w=fin?['Done',nice(g.due)]:words(left(g.due));
-    return `<button class="g ${color(g)}" data-g="${esc(g.id)}"><span><b>${esc(g.name)}</b>${fin?'':esc(nice(g.due))+' · '}${t?`${d} of ${t} done`:'No cards yet'}</span><span class="n">${esc(w[0])}<small>${esc(w[1])}</small></span><span class="bar"><i style="width:${t?d/t*100:0}%"></i></span></button>`}).join('')
+  const ch=fill($('groups'),a.length?a.map(({g,fin})=>{const w=fin?['Done','']:words(left(g.due));
+    return `<button class="g ${color(g)}" data-g="${esc(g.id)}"><span><b>${esc(g.name)}</b>${esc(nice(g.due))}</span><span class="n">${esc(w[0])}<small>${esc(w[1])}</small></span></button>`}).join('')
     :'<div class="empty"><h2>Make your first group</h2><p>Give it a name and a deadline, then put boards inside.</p><button data-new>New group</button></div>');
   if(ch&&still)all('.g').forEach(e=>{const o=old.get(e.dataset.g),n=e.getBoundingClientRect();if(!o)move(e,[{opacity:0,transform:'scale(.97)'},{}]);else if(Math.abs(o.top-n.top)>1)move(e,[{transform:`translateY(${o.top-n.top}px)`},{transform:'none'}])});
 }
 function drawGroup(g){
   $('top').className=color(g);$('gname').textContent=g.name;
-  $('gdue').textContent=nice(g.due)+' · '+words(left(g.due)).join(' ').replace('Today due','due today');
+  const cs=cardsOf(g),fin=cs.length>0&&cs.every(c=>c.col===2),w=fin?['Done','']:words(left(g.due));
+  $('gdue').textContent=nice(g.due);fill($('gleft'),`${esc(w[0])}<small>${esc(w[1])}</small>`);
   const bs=boardsOf(g.id);
   if(!bs.some(b=>b.id===board)){let m;try{m=localStorage.getItem('board-'+g.id)}catch{}board=(bs.find(b=>b.id===m)||bs[0])?.id||null}
   fill($('tabs'),bs.map(b=>`<button data-b="${esc(b.id)}" aria-pressed="${b.id===board}">${esc(b.name)}</button>`).join('')+(bs.length?'<button data-new>+ New board</button>':''));
