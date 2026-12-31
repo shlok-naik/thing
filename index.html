@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Deadline boards</title>
-<meta name="claude:search" content="A simple to-do app. Make groups, give each one a deadline, and see them on the home page with the days left, soonest first. Each group holds boards with To do, Working and Done columns, and cards move between them by dragging or by a big checkbox. Cards can hold checklists. Bold flat colour blocks. Also known as a kanban board, task board or a simpler Trello.">
+<meta name="claude:search" content="A simple to-do app. Make groups, give each one a deadline, and see them on the home page with the days left, soonest first. Each group holds boards with To do, Working and Done columns, and cards move between them by dragging or by a big checkbox. Cards can hold checklists. Soft pastel colour blocks. Also known as a kanban board, task board or a simpler Trello.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f3f4f6);--soft:light-dark(#efefed,#1b2028);--card:light-dark(#fff,#2a313c);--dim:light-dark(#595959,#a9b0bb)}
@@ -17,7 +17,7 @@ button.main{background:var(--ink);color:var(--bg)}
 input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--dim);border-radius:8px;background:var(--card)}
 .wrap{max-width:1240px;margin:auto;padding:24px max(16px,4vw)}
 .row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.c0{--c:#0a5cff;--t:#fff}.c1{--c:#d81e18;--t:#fff}.c2{--c:#ffb400;--t:#111}.c3{--c:#007a43;--t:#fff}.c4{--c:#a8168f;--t:#fff}
+.c0,.c1,.c2,.c3,.c4{--t:#1c2230}.c0{--c:light-dark(#cfe0f7,#a9c3e6)}.c1{--c:light-dark(#ddd6f3,#bfb4e0)}.c2{--c:light-dark(#cfe8dc,#a8d0bd)}.c3{--c:light-dark(#f7dccb,#e6bda6)}.c4{--c:light-dark(#f3e7c4,#dccb98)}
 button,.g,.card,.col,.ck i,input,textarea,select,#top{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
 button:active{transform:scale(.96)}.g:active{transform:scale(.99)}
 @media(hover:hover){button:hover{filter:brightness(.94)}.g:hover{transform:translateY(-2px);filter:none}.card:hover{box-shadow:0 3px 10px #0004}}
@@ -32,7 +32,7 @@ main:not([hidden]){animation:rise .3s cubic-bezier(.2,.8,.2,1)}
 .g:first-child{padding-block:34px}.g b{display:block;font-size:24px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.g:first-child b{font-size:32px}
 .g .n{font-size:44px;font-weight:800;line-height:1;text-align:right}.g:first-child .n{font-size:68px}.g .n small{display:block;font-size:15px;font-weight:600;margin-top:4px}
 .bar{grid-column:1/-1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--t) 28%,transparent);overflow:hidden}.enter .bar i{animation:grow .6s cubic-bezier(.2,.8,.2,1)}.bar i{transform-origin:left;display:block;height:100%;background:var(--t)}
-.empty{background:#0a5cff;color:#fff;border-radius:12px;padding:clamp(32px,8vw,80px) 24px;text-align:center}.empty h2{font-size:32px;font-weight:800;line-height:1.1}.empty p{margin:10px 0 22px}.empty button{background:#fff;color:#111}
+.empty{background:light-dark(#cfe0f7,#a9c3e6);color:#1c2230;border-radius:12px;padding:clamp(32px,8vw,80px) 24px;text-align:center}.empty h2{font-size:32px;font-weight:800;line-height:1.1}.empty p{margin:10px 0 22px}.empty button{background:#fff;color:#111}
 #note{margin-top:16px;color:var(--dim)}
 </style>
 <main id="home"><div class="wrap">
