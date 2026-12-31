@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deadline boards</title>
+<meta name="claude:search" content="A simple to-do app. Make groups, give each one a deadline, and see them on the home page with the days left, soonest first. Each group holds boards with To do, Working and Done columns, and cards move between them by dragging or by a big checkbox. Cards can hold checklists. Bold flat colour blocks. Also known as a kanban board, task board or a simpler Trello.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f3f4f6);--soft:light-dark(#efefed,#1b2028);--card:light-dark(#fff,#2a313c);--dim:light-dark(#595959,#a9b0bb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.05;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;padding:0 16px;background:var(--soft);font-weight:600;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+input,textarea,select{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--dim);border-radius:8px;background:var(--card)}
+.wrap{max-width:1240px;margin:auto;padding:24px max(16px,4vw)}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.c0{--c:#0a5cff;--t:#fff}.c1{--c:#d81e18;--t:#fff}.c2{--c:#ffb400;--t:#111}.c3{--c:#007a43;--t:#fff}.c4{--c:#a8168f;--t:#fff}
+button,.g,.card,.col,.ck i,input,textarea,select,#top{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s,opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
+button:active{transform:scale(.96)}.g:active{transform:scale(.99)}
+@media(hover:hover){button:hover{filter:brightness(.94)}.g:hover{transform:translateY(-2px);filter:none}.card:hover{box-shadow:0 3px 10px #0004}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes grow{from{transform:scaleX(0)}}
+main:not([hidden]){animation:rise .3s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#groups{display:grid;gap:10px;margin-top:22px}
+.g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;width:100%;padding:18px 22px;text-align:left;background:var(--c);color:var(--t);border-radius:12px;font-weight:400}
+.g:first-child{padding-block:34px}.g b{display:block;font-size:24px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.g:first-child b{font-size:32px}
+.g .n{font-size:44px;font-weight:800;line-height:1;text-align:right}.g:first-child .n{font-size:68px}.g .n small{display:block;font-size:15px;font-weight:600;margin-top:4px}
+.bar{grid-column:1/-1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--t) 28%,transparent);overflow:hidden}.enter .bar i{animation:grow .6s cubic-bezier(.2,.8,.2,1)}.bar i{transform-origin:left;display:block;height:100%;background:var(--t)}
+.empty{background:#0a5cff;color:#fff;border-radius:12px;padding:clamp(32px,8vw,80px) 24px;text-align:center}.empty h2{font-size:32px;font-weight:800;line-height:1.1}.empty p{margin:10px 0 22px}.empty button{background:#fff;color:#111}
+#note{margin-top:16px;color:var(--dim)}
+</style>
+<main id="home"><div class="wrap">
+<div class="row"><h1>Deadlines</h1><button class="main" id="newgroup" hidden>New group</button></div>
+<p id="note" role="status">Loading your groups…</p>
+<div id="groups"></div>
+</div></main>
+
+<style>
+#top{background:var(--c);color:var(--t)}#top button{background:color-mix(in srgb,var(--t) 18%,transparent)}#top .wrap{padding-block:16px 24px}#top h1{margin-top:18px}#gdue{font-size:18px;margin-top:6px}
+#tabs{display:flex;flex-wrap:wrap;gap:8px}#tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px;align-items:start}
+.col{background:var(--soft);border-radius:12px;padding:12px}.col.over{background:color-mix(in srgb,#0a5cff 22%,var(--soft))}.card.drag{opacity:.35}.col h2{font-size:18px;font-weight:800;display:flex;justify-content:space-between;padding:2px 4px 10px}.col h2 span{color:var(--dim);font-weight:600}
+.col{min-height:112px}.list{display:grid;align-content:start;gap:8px}.list+form{margin-top:10px}.ghost{position:fixed;margin:0;pointer-events:none;z-index:3}
+.card{background:var(--card);border-radius:8px;cursor:grab;box-shadow:0 1px 2px #0003}
+.card{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:start}
+.card .ck{background:none;padding:8px 0 8px 10px;min-height:46px;width:46px}.ck i{display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--dim);border-radius:7px}.ck:hover i{border-color:#0a5cff}
+.ck svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.col[data-c="2"] .ck i{background:#007a43;border-color:#007a43;color:#fff}
+.card .e{padding:11px 10px;min-height:46px;overflow-wrap:anywhere;white-space:pre-wrap;border-radius:8px;cursor:pointer}
+.sub{grid-column:1/-1;padding:0 10px 8px 16px}.sub label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;overflow-wrap:anywhere;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;margin:3px 0 0;padding:0;accent-color:#0a5cff}
+.sub :checked+span{color:var(--dim);text-decoration:line-through}
+.col[data-c="2"] .e{color:var(--dim);text-decoration:line-through}
+@media(max-width:560px){#cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="group" hidden>
+<div id="top"><div class="wrap"><div class="row"><button id="back">All groups</button><button id="editgroup">Edit group</button></div><h1 id="gname"></h1><p id="gdue"></p></div></div>
+<div class="wrap"><div class="row"><div id="tabs"></div><button id="editboard">Edit board</button></div>
+<div id="noboard" class="empty" style="margin-top:18px" hidden><h2>No boards here</h2><p>Add one to start putting tasks in.</p><button id="addboard2">New board</button></div>
+<div id="cols">
+<section class="col" data-c="0"><h2>To do <span></span></h2><div class="list"></div><form><input id="a-0" aria-label="Add a card to To do" placeholder="Add a card" maxlength="500" autocomplete="off"></form></section>
+<section class="col" data-c="1"><h2>Working <span></span></h2><div class="list"></div></section>
+<section class="col" data-c="2"><h2>Done <span></span></h2><div class="list"></div></section>
+</div></div></main>
+
+<style>
+dialog{width:min(440px,calc(100vw - 32px));border:0;border-radius:14px;padding:22px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+dialog,dialog::backdrop{opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),display .25s allow-discrete,overlay .25s allow-discrete}dialog{transform:translateY(14px) scale(.98)}
+dialog[open],dialog[open]::backdrop{opacity:1;transform:none}
+@starting-style{dialog[open],dialog[open]::backdrop{opacity:0}dialog[open]{transform:translateY(14px) scale(.98)}}
+dialog h2{font-size:24px;font-weight:800}dialog label{display:block;margin-top:14px;font-weight:600}dialog label>*{margin-top:5px;font-weight:400}dialog{max-height:calc(100dvh - 32px);overflow:auto}
+dialog form>.row{margin-top:24px}textarea{resize:vertical;display:block}#l-list{margin-top:18px}#items>div{display:grid;grid-template-columns:20px minmax(0,1fr) 44px;gap:10px;align-items:center;margin-top:10px}#items input[type=checkbox]{width:20px;height:20px;margin:0}#items button{padding:0;display:grid;place-items:center}#items svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}#d-add{margin:10px 0 0 30px;width:calc(100% - 84px)}
+#del{color:light-dark(#b3120d,#ff8d88)}
+#toast{animation:rise .25s cubic-bezier(.2,.8,.2,1);position:fixed;inset:auto 16px 16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}#toast button{background:none;text-decoration:underline}
+</style>
+<dialog id="dlg" aria-labelledby="d-title"><form id="d-form">
+<h2 id="d-title"></h2>
+<label>Name<textarea id="d-name" rows="2" maxlength="500" required></textarea></label>
+<label id="l-due">Deadline<input type="date" id="d-due"></label>
+<label id="l-col">Column<select id="d-col"><option value="0">To do</option><option value="1">Working</option><option value="2">Done</option></select></label>
+<div id="l-list"><b>Checklist</b><div id="items"></div><input id="d-add" aria-label="Add a checklist item" placeholder="Add an item, then press Enter" maxlength="300" autocomplete="off"></div>
+<div class="row"><button type="button" id="del">Delete</button><span class="row"><button type="button" id="cancel">Cancel</button><button class="main">Save</button></span></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+
+<script>
+// Standalone copy: saves everything in this browser with localStorage.
+{
+const KEY='deadline-boards',subs=[];
+const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
+const snap=k=>{const a=read(),d=Object.keys(a).filter(p=>p.startsWith(k+'/')).map(p=>({id:p.slice(k.length+1),data:()=>a[p]}));return{docs:d,empty:!d.length,metadata:{fromCache:false}}};
+const tell=()=>subs.forEach(([k,f])=>f(snap(k)));
+const change=async f=>{const a=read();f(a);localStorage.setItem(KEY,JSON.stringify(a));tell()};
+addEventListener('storage',e=>{if(e.key===KEY)tell()});
+const db={doc:p=>({set:d=>change(a=>{a[p]=d}),update:d=>change(a=>{if(!a[p])throw Error('missing');a[p]={...a[p],...d}}),delete:()=>change(a=>{delete a[p]})}),
+collection:k=>({onSnapshot:f=>{subs.push([k,f]);setTimeout(()=>f(snap(k)))}})};
+window.claude={use:async n=>n==='db'?db:null};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const S={groups:[],boards:[],cards:[]},got={};
+let db=null,cur=null,board=null,ed=null,undo=null,tt,saved=null,drag=null,items=[];
+const ARROW='<svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',TICK='<svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg>';
+const listOf=c=>Array.isArray(c?.list)?c.list:[];
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const color=g=>'c'+(Math.abs(g.color|0)%5);
+const day=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const left=s=>{const n=new Date();return Math.round((day(s)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
+const nice=s=>day(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+const words=n=>isNaN(n)?['–','no date']:n<0?[-n,(n===-1?'day':'days')+' late']:n===0?['Today','due']:[n,(n===1?'day':'days')+' left'];
+const cardsOf=g=>{const b=new Set(S.boards.filter(x=>x.group===g.id).map(x=>x.id));return S.cards.filter(c=>b.has(c.board))};
+const boardsOf=id=>S.boards.filter(b=>b.group===id).sort((a,b)=>a.created-b.created);
+const cardsIn=c=>S.cards.filter(x=>x.board===board&&x.col===c).sort((a,b)=>a.pos-b.pos);
+const EASE='cubic-bezier(.2,.8,.2,1)',calm=matchMedia('(prefers-reduced-motion:reduce)');
+const move=(el,k,ms=300)=>calm.matches?null:el.animate(k,{duration:ms,easing:EASE});
+const fill=(el,h)=>{if(el._h===h)return false;el._h=h;el.innerHTML=h;return true};
+let first=true,live=[],lastBoard=null,drop=null,grab=null;
+const loaded=()=>got.groups&&got.boards&&got.cards;
+
+function toast(t,u){$('toast').firstElementChild.textContent=t;undo=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)}
+async function save(f){try{await f();return true}catch(e){toast(e?.code==='quota_exceeded'?'Storage is full. Delete some old cards.':"That didn't save. Try again.");return false}}
+const put=(k,o)=>{const{id,...d}=o;return db.doc(k+'/'+id).set(d)};
+const patch=(k,id,d)=>save(()=>db.doc(k+'/'+id).update(d));
+
+function render(){
+  if(!loaded())return;
+  const h=location.hash.match(/^#g-([\w-]+)$/),g=h&&S.groups.find(x=>x.id===h[1]);
+  cur=g?g.id:null;const enter=!g&&(first||$('home').hidden);first=false;if(enter){$('home').classList.add('enter');setTimeout(()=>$('home').classList.remove('enter'),700)}$('home').hidden=!!g;$('group').hidden=!g;
+  g?drawGroup(g):drawHome();
+}
+function drawHome(){
+  $('note').hidden=true;$('newgroup').hidden=!S.groups.length;
+  const a=S.groups.map(g=>{const c=cardsOf(g),d=c.filter(x=>x.col===2).length;return{g,t:c.length,d,fin:c.length>0&&d===c.length}});
+  a.sort((x,y)=>x.fin-y.fin||(String(x.g.due)<String(y.g.due)?-1:1));
+  const old=new Map(all('.g').map(e=>[e.dataset.g,e.getBoundingClientRect()])),still=!$('home').classList.contains('enter');
+  const ch=fill($('groups'),a.length?a.map(({g,t,d,fin})=>{const w=fin?['Done',nice(g.due)]:words(left(g.due));
+    return `<button class="g ${color(g)}" data-g="${esc(g.id)}"><span><b>${esc(g.name)}</b>${fin?'':esc(nice(g.due))+' · '}${t?`${d} of ${t} done`:'No cards yet'}</span><span class="n">${esc(w[0])}<small>${esc(w[1])}</small></span><span class="bar"><i style="width:${t?d/t*100:0}%"></i></span></button>`}).join('')
+    :'<div class="empty"><h2>Make your first group</h2><p>Give it a name and a deadline, then put boards inside.</p><button data-new>New group</button></div>');
+  if(ch&&still)all('.g').forEach(e=>{const o=old.get(e.dataset.g),n=e.getBoundingClientRect();if(!o)move(e,[{opacity:0,transform:'scale(.97)'},{}]);else if(Math.abs(o.top-n.top)>1)move(e,[{transform:`translateY(${o.top-n.top}px)`},{transform:'none'}])});
+}
+function drawGroup(g){
+  $('top').className=color(g);$('gname').textContent=g.name;
+  $('gdue').textContent=nice(g.due)+' · '+words(left(g.due)).join(' ').replace('Today due','due today');
+  const bs=boardsOf(g.id);
+  if(!bs.some(b=>b.id===board)){let m;try{m=localStorage.getItem('board-'+g.id)}catch{}board=(bs.find(b=>b.id===m)||bs[0])?.id||null}
+  fill($('tabs'),bs.map(b=>`<button data-b="${esc(b.id)}" aria-pressed="${b.id===board}">${esc(b.name)}</button>`).join('')+(bs.length?'<button data-new>+ New board</button>':''));
+  $('editboard').hidden=!board;$('cols').hidden=!board;$('noboard').hidden=!!board;
+  drawCards();
+}
+function cardHtml(x,c){return `<button class="ck" aria-label="${['Move to Working','Mark done','Not done, move back to Working'][c]}" title="${['Move to Working','Mark done','Move back to Working'][c]}"><i>${c?TICK:ARROW}</i></button><div class="e" role="button" tabindex="0" title="Open card">${esc(x.text)}</div>${listOf(x).length?`<div class="sub">${listOf(x).map((t,i)=>`<label><input type="checkbox" data-i="${i}"${t.d?' checked':''}><span>${esc(t.t)}</span></label>`).join('')}</div>`:''}`}
+// Cards keep their elements. Every card, and the height of every column, animates together from where it is on screen now.
+function drawCards(){
+  const same=lastBoard===board,lists=all('.list'),want=lists.map((_,c)=>cardsIn(c));
+  const sig=JSON.stringify([board,want.map((l,c)=>l.map(x=>[x.id,cardHtml(x,c)]))]);
+  if(sig===drawCards.sig)return;drawCards.sig=sig;
+  const ae=document.activeElement,f=ae?.closest?.('.card')?.dataset.id,fs=ae?.dataset?.i!=null?`[data-i="${ae.dataset.i}"]`:ae?.classList.contains('ck')?'.ck':'.e';
+  const els=new Map(all('.list .card').map(e=>[e.dataset.id,e]));
+  const was=new Map([...els].map(([id,e])=>[id,{r:e.getBoundingClientRect(),c:e.closest('.col').dataset.c}])),box=lists.map(l=>l.getBoundingClientRect());
+  live.forEach(m=>m.cancel());live=[];
+  want.forEach((l,c)=>{
+    all('.col')[c].querySelector('h2 span').textContent=l.length;
+    l.forEach((x,i)=>{let e=els.get(x.id);els.delete(x.id);
+      if(!e){e=document.createElement('div');e.className='card';e.draggable=true;e.dataset.id=x.id}
+      fill(e,cardHtml(x,c));if(lists[c].children[i]!==e)lists[c].insertBefore(e,lists[c].children[i]||null)});
+  });
+  for(const[id,e]of els){e.remove();if(!same||calm.matches)continue;const q=was.get(id).r;e.classList.add('ghost');e.style.cssText=`left:${q.left}px;top:${q.top}px;width:${q.width}px`;document.body.append(e);move(e,[{},{opacity:0,transform:'scale(.94)'}],180).onfinish=()=>e.remove()}
+  if(!same){if(board)move($('cols'),[{opacity:0,transform:'translateY(8px)'},{}])}
+  else{
+    const end=lists.map(l=>l.getBoundingClientRect()),jobs=[];
+    lists.forEach((l,c)=>{for(const e of l.children){const n=e.getBoundingClientRect(),o=was.get(e.dataset.id);
+      if(!o){jobs.push([e,[{opacity:0,transform:'scale(.94)'},{}]]);continue}
+      const d=drop?.id===e.dataset.id?drop:{x:o.r.left,y:o.r.top},moved=+o.c!==c;
+      const x=d.x-(box[c].left+n.left-end[c].left),y=d.y-(box[c].top+n.top-end[c].top);
+      if(Math.abs(x)+Math.abs(y)>1)jobs.push([e,[{transform:`translate(${x}px,${y}px)`,position:'relative',zIndex:moved?2:1},{transform:'none',position:'relative',zIndex:moved?2:1}]]);
+      if(moved)move(e.querySelector('.ck i'),[{transform:'scale(.6)'},{transform:'scale(1.15)'},{transform:'none'}],380)}
+      if(Math.abs(box[c].height-end[c].height)>1)jobs.push([l,[{height:box[c].height+'px'},{height:end[c].height+'px'}]])});
+    live=jobs.map(([e,k])=>move(e,k)).filter(Boolean);
+  }
+  lastBoard=board;drop=null;
+  if(f&&!document.activeElement?.closest?.('.card,dialog,form'))all('.list .card').find(e=>e.dataset.id===f)?.querySelector(fs)?.focus({preventScroll:true});
+}
+function addRow(t,anim){
+  const e=document.createElement('div');e._t=t;
+  e.innerHTML=`<input type="checkbox" aria-label="Done"${t.d?' checked':''}><input type="text" aria-label="Checklist item" maxlength="300" value="${esc(t.t)}"><button type="button" aria-label="Remove item" title="Remove item"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  $('items').append(e);if(anim)move(e,rowKeys(e),220);
+}
+const rowKeys=e=>[{height:'0px',marginTop:'0px',opacity:0,overflow:'hidden'},{height:e.offsetHeight+'px',marginTop:'10px',opacity:1,overflow:'hidden'}];
+function drawItems(){$('items').textContent='';items.forEach(t=>addRow(t))}
+function addItem(){const v=$('d-add').value.trim();if(v){const t={t:v,d:false};items.push(t);$('d-add').value='';addRow(t,true)}}
+$('items').oninput=e=>{const t=e.target.closest('#items>div')?._t;if(t)e.target.type==='checkbox'?t.d=e.target.checked:t.t=e.target.value};
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;b.disabled=true;const w=b.parentElement;
+  items=items.filter(t=>t!==w._t);const m=move(w,rowKeys(w).reverse(),200);$('d-add').focus();m?m.onfinish=()=>w.remove():w.remove()};
+$('items').onkeydown=e=>{if(e.key==='Enter'&&e.target.type==='text'){e.preventDefault();$('d-add').focus()}};
+$('d-add').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addItem()}};
+function openEd(kind,id){
+  const o=id&&S[kind].find(x=>x.id===id);if(id&&!o)return;ed={kind,id:id||null};
+  $('d-title').textContent=(id?'Edit ':'New ')+kind.slice(0,-1);
+  $('d-name').value=o?(o.name??o.text):'';$('d-due').value=o?.due||'';$('d-col').value=o?.col||0;
+  $('l-due').hidden=kind!=='groups';$('d-due').required=kind==='groups';$('l-col').hidden=kind!=='cards';$('del').hidden=!id;
+  $('l-list').hidden=kind!=='cards';$('d-add').value='';items=listOf(o).map(x=>({t:String(x.t??''),d:!!x.d}));drawItems();
+  $('dlg').showModal();$('d-name').focus();
+}
+$('d-form').onsubmit=async e=>{
+  e.preventDefault();const{kind,id}=ed,name=$('d-name').value.trim(),due=$('d-due').value,col=+$('d-col').value;if(!name)return;
+  $('dlg').close();
+  if(kind==='groups'){
+    if(id)return patch(kind,id,{name,due});
+    const g={id:nid(),name,due,color:S.groups.length?Math.max(...S.groups.map(x=>x.color|0))+1:0,created:Date.now()};
+    if(await save(async()=>{await put('groups',g);await put('boards',{id:nid(),group:g.id,name:'Main board',created:Date.now()})}))location.hash='g-'+g.id;
+  }else if(kind==='boards'){
+    if(id)return patch(kind,id,{name});
+    const b={id:nid(),group:cur,name,created:Date.now()};if(await save(()=>put('boards',b)))pick(b.id);
+  }else{const o=S.cards.find(x=>x.id===id);addItem();const list=items.map(x=>({t:x.t.trim(),d:x.d})).filter(x=>x.t);if(o)patch(kind,id,o.col===col?{text:name,list}:{text:name,list,col,pos:Date.now()})}
+};
+$('d-name').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('d-form').requestSubmit()}};
+$('cancel').onclick=()=>$('dlg').close();
+$('dlg').onclose=()=>{ed=null};
+$('del').onclick=async()=>{
+  const{kind,id}=ed,gone=[],o=S[kind].find(x=>x.id===id);$('dlg').close();if(!o)return;
+  const bs=kind==='groups'?S.boards.filter(b=>b.group===id):kind==='boards'?[o]:[],ids=new Set(bs.map(b=>b.id));
+  if(kind==='groups')gone.push(['groups',o]);
+  bs.forEach(b=>gone.push(['boards',b]));
+  (kind==='cards'?[o]:S.cards.filter(c=>ids.has(c.board))).forEach(c=>gone.push(['cards',c]));
+  if(kind==='groups')location.hash='';
+  if(await save(async()=>{for(const[k,x]of gone)await db.doc(k+'/'+x.id).delete()}))
+    toast('Deleted '+(o.name??'card'),()=>save(async()=>{for(const[k,x]of[...gone].reverse())await put(k,x)}));
+};
+$('undo').onclick=()=>{$('toast').hidden=true;undo?.()};
+
+function pick(id){board=id;try{localStorage.setItem('board-'+cur,id)}catch{}render()}
+$('newgroup').onclick=()=>openEd('groups');
+$('groups').onclick=e=>{if(e.target.closest('[data-new]'))return openEd('groups');const g=e.target.closest('.g');if(g){location.hash='g-'+g.dataset.g;scrollTo(0,0)}};
+$('back').onclick=()=>{location.hash=''};
+$('editgroup').onclick=()=>openEd('groups',cur);
+$('editboard').onclick=()=>openEd('boards',board);
+$('addboard2').onclick=()=>openEd('boards');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.b?pick(b.dataset.b):openEd('boards')};
+addEventListener('hashchange',render);
+
+const mid=(l,i)=>{const a=l[i-1]?.pos,b=l[i]?.pos;return a==null?(b==null?Date.now():b-1000):b==null?Math.max(Date.now(),a+1):(a+b)/2};
+all('.col').forEach((el,c)=>{
+  const form=el.querySelector('form');if(form)form.onsubmit=async e=>{e.preventDefault();const i=$('a-'+c),text=i.value.trim();if(!text||!board)return;i.value='';
+    if(!await save(()=>put('cards',{id:nid(),board,text,col:c,pos:Date.now()}))&&!i.value)i.value=text};
+  el.onclick=e=>{const k=e.target.closest('.card');if(!k)return;
+    if(e.target.closest('.e'))openEd('cards',k.dataset.id);else if(e.target.closest('.ck'))patch('cards',k.dataset.id,{col:c===2?1:c+1,pos:Date.now()})};
+  el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('e')){e.preventDefault();e.target.click()}};
+  el.onchange=e=>{const i=e.target.dataset.i,k=e.target.closest('.card');if(i==null||!k)return;const x=S.cards.find(y=>y.id===k.dataset.id);if(x)patch('cards',x.id,{list:listOf(x).map((t,n)=>n===+i?{...t,d:e.target.checked}:t)})};
+  el.ondragstart=e=>{const k=e.target.closest?.('.card');if(k){drag=k.dataset.id;const q=k.getBoundingClientRect();grab={x:e.clientX-q.left,y:e.clientY-q.top};setTimeout(()=>k.classList.add('drag'));e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','')}};
+  el.ondragend=()=>{drag=null;all('.over,.drag').forEach(x=>x.classList.remove('over','drag'))};
+  el.ondragover=e=>{if(drag){e.preventDefault();el.classList.add('over')}};
+  el.ondragleave=e=>{if(!el.contains(e.relatedTarget))el.classList.remove('over')};
+  el.ondrop=e=>{e.preventDefault();el.classList.remove('over');if(!drag)return;const id=drag;drag=null;drop={id,x:e.clientX-grab.x,y:e.clientY-grab.y};
+    const l=cardsIn(c).filter(x=>x.id!==id),els=[...el.querySelectorAll('.card')].filter(x=>x.dataset.id!==id);
+    let i=els.findIndex(x=>{const r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2});if(i<0)i=l.length;
+    patch('cards',id,{col:c,pos:mid(l,i)})};
+});
+
+const F=['a-0','a-1','a-2','d-name','d-due','d-col','d-add'];
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({ed,board,items,v:F.map(i=>$(i)?.value)}));
+function restore(){if(!saved?.v)return;const s=saved;saved=null;if(s.board)board=s.board;render();if(s.ed){openEd(s.ed.kind,s.ed.id);if(ed&&s.items){items=s.items;drawItems()}}F.forEach((i,n)=>{if($(i)&&(n<3||ed))$(i).value=s.v[n]??''})}
+
+async function start(d){
+  saved=d;
+  const say=t=>{$('note').hidden=false;$('note').textContent=t};
+  const timer=setTimeout(()=>{if(!loaded())say("Still trying to load your groups. Check your connection.")},10000);
+  db=await window.claude?.use?.('db')??null;
+  if(!db){clearTimeout(timer);return say('Sign in to Claude and reopen this page to see and save your groups.')}
+  for(const k of['groups','boards','cards'])db.collection(k).onSnapshot(s=>{
+    if(s.metadata.fromCache&&s.empty&&!got[k])return;
+    S[k]=s.docs.map(x=>({...x.data(),id:x.id}));got[k]=true;
+    if(loaded()){clearTimeout(timer);render();restore()}
+  },()=>{clearTimeout(timer);loaded()?toast('Lost connection. Reopen the page to keep saving.'):say("Couldn't load your groups. Reopen the page to try again.")});
+}
+hot?.ready?hot.ready(start):start(hot?.data);
+let today=new Date().toDateString();
+setInterval(()=>{const t=new Date().toDateString();if(t!==today){today=t;render()}},60000);
+}
+</script>
+</body></html>
