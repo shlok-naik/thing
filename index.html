@@ -47,12 +47,15 @@ main:not([hidden]){animation:rise .3s cubic-bezier(.2,.8,.2,1)}
 .col{background:var(--soft);border-radius:12px;padding:12px}.col.over{background:color-mix(in srgb,var(--a) 22%,var(--soft))}.card.drag{opacity:.35}.col h2{font-size:18px;font-weight:800;display:flex;justify-content:space-between;padding:2px 4px 10px}.col h2 span{color:var(--dim);font-weight:600}
 .col{min-height:112px}.list{display:grid;align-content:start;gap:8px}.list+form{margin-top:10px}.ghost{position:fixed;margin:0;pointer-events:none;z-index:3}
 .card{background:var(--card);border-radius:8px;cursor:grab;box-shadow:0 1px 2px #0003}
-.card{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:start}
+.card{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:start}
 .card .ck{background:none;padding:8px 0 8px 10px;min-height:46px;width:46px}.ck i{display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--dim);border-radius:7px}.ck:hover i{border-color:var(--a)}
 .ck svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .col[data-c="2"] .ck i{background:light-dark(#40a02b,#a6e3a1);border-color:light-dark(#40a02b,#a6e3a1);color:light-dark(#fff,#11111b)}
 .card .e{padding:11px 10px;min-height:46px;overflow-wrap:anywhere;white-space:pre-wrap;border-radius:8px;cursor:pointer}
-.sub{grid-column:1/-1;padding:0 10px 8px 16px}.sub label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;overflow-wrap:anywhere;cursor:pointer}
+.sub{grid-column:1/-1;padding:0 10px 0 16px;display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}.sub>div{overflow:hidden;transition:visibility .3s}.sub label:last-child{padding-bottom:13px!important}
+.shut .sub{grid-template-rows:0fr}.shut .sub>div{visibility:hidden}
+.card .fold{background:none;width:44px;min-height:46px;padding:0;display:grid;place-items:center;color:var(--dim)}.fold svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transform:rotate(180deg);transition:transform .3s cubic-bezier(.2,.8,.2,1)}.shut .fold svg{transform:none}
+.sub label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;overflow-wrap:anywhere;cursor:pointer}
 input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;margin:3px 0 0;padding:0;accent-color:var(--a)}
 .sub :checked+span{color:var(--dim);text-decoration:line-through}
 .col[data-c="2"] .e{color:var(--dim);text-decoration:line-through}
@@ -80,6 +83,7 @@ dialog form>.row{margin-top:24px}textarea{resize:vertical;display:block}#l-list{
 .g,#top{--big:clamp(30px,6vw,44px)}.g:first-child,#top{--big:clamp(38px,9vw,68px)}
 .g,.when{align-items:end}.g b,.g .n,.g:first-child b,.g:first-child .n,#top h1,#gleft{font-size:var(--big);font-weight:800;line-height:1.05}
 .g>span:first-child,#top #gdue,.n small{font-size:15px;font-weight:600;line-height:1.3}.g b{margin:0}#top h1{margin:0}#top #gdue,.n small,.g:first-child .n small{margin-top:4px}.g b{margin-bottom:4px}
+.dh{font-size:24px;font-weight:800;line-height:1.1;margin-top:22px}.dh:first-child{margin-top:0}.g.fin{background:var(--soft);color:var(--ink);align-items:center;padding-block:14px;--big:28px}.fin .n svg{display:block;color:light-dark(#40a02b,#a6e3a1);width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #toast{animation:rise .25s cubic-bezier(.2,.8,.2,1);position:fixed;inset:auto 16px 16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}#toast button{background:none;text-decoration:underline}
 </style>
 <dialog id="dlg" aria-labelledby="d-title"><form id="d-form">
@@ -145,8 +149,8 @@ function drawHome(){
   const a=S.groups.map(g=>{const c=cardsOf(g),d=c.filter(x=>x.col===2).length;return{g,fin:c.length>0&&d===c.length}});
   a.sort((x,y)=>x.fin-y.fin||(String(x.g.due)<String(y.g.due)?-1:1));
   const old=new Map(all('.g').map(e=>[e.dataset.g,e.getBoundingClientRect()])),still=!$('home').classList.contains('enter');
-  const ch=fill($('groups'),a.length?a.map(({g,fin})=>{const w=fin?['Done','']:words(left(g.due));
-    return `<button class="g ${color(g)}" data-g="${esc(g.id)}"><span><b>${esc(g.name)}</b>${esc(nice(g.due))}</span><span class="n">${esc(w[0])}<small>${esc(w[1])}</small></span></button>`}).join('')
+  const ch=fill($('groups'),a.length?a.map(({g,fin},i)=>{const w=words(left(g.due));
+    return `${fin&&!a[i-1]?.fin?'<h2 class="dh">Done</h2>':''}<button class="g ${color(g)}${fin?' fin':''}" data-g="${esc(g.id)}"><span><b>${esc(g.name)}</b>${esc(nice(g.due))}</span><span class="n">${fin?TICK:`${esc(w[0])}<small>${esc(w[1])}</small>`}</span></button>`}).join('')
     :'<div class="empty"><h2>Make your first group</h2><p>Give it a name and a deadline, then put boards inside.</p><button data-new>New group</button></div>');
   if(ch&&still)all('.g').forEach(e=>{const o=old.get(e.dataset.g),n=e.getBoundingClientRect();if(!o)move(e,[{opacity:0,transform:'scale(.97)'},{}]);else if(Math.abs(o.top-n.top)>1)move(e,[{transform:`translateY(${o.top-n.top}px)`},{transform:'none'}])});
 }
@@ -160,13 +164,13 @@ function drawGroup(g){
   $('editboard').hidden=!board;$('cols').hidden=!board;$('noboard').hidden=!!board;
   drawCards();
 }
-function cardHtml(x,c){return `<button class="ck" aria-label="${['Move to Working','Mark done','Not done, move back to Working'][c]}" title="${['Move to Working','Mark done','Move back to Working'][c]}"><i>${c?TICK:ARROW}</i></button><div class="e" role="button" tabindex="0" title="Open card">${esc(x.text)}</div>${listOf(x).length?`<div class="sub">${listOf(x).map((t,i)=>`<label><input type="checkbox" data-i="${i}"${t.d?' checked':''}><span>${esc(t.t)}</span></label>`).join('')}</div>`:''}`}
+function cardHtml(x,c){return `<button class="ck" aria-label="${['Move to Working','Mark done','Not done, move back to Working'][c]}" title="${['Move to Working','Mark done','Move back to Working'][c]}"><i>${c?TICK:ARROW}</i></button><div class="e" role="button" tabindex="0" title="Open card">${esc(x.text)}</div>${listOf(x).length?`<button class="fold" aria-label="Checklist" title="Open or close checklist"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><div class="sub"><div>${listOf(x).map((t,i)=>`<label><input type="checkbox" data-i="${i}"${t.d?' checked':''}><span>${esc(t.t)}</span></label>`).join('')}</div></div>`:''}`}
 // Cards keep their elements. Every card, and the height of every column, animates together from where it is on screen now.
 function drawCards(){
   const same=lastBoard===board,lists=all('.list'),want=lists.map((_,c)=>cardsIn(c));
-  const sig=JSON.stringify([board,want.map((l,c)=>l.map(x=>[x.id,cardHtml(x,c)]))]);
+  const sig=JSON.stringify([board,want.map((l,c)=>l.map(x=>[x.id,!!x.shut,cardHtml(x,c)]))]);
   if(sig===drawCards.sig)return;drawCards.sig=sig;
-  const ae=document.activeElement,f=ae?.closest?.('.card')?.dataset.id,fs=ae?.dataset?.i!=null?`[data-i="${ae.dataset.i}"]`:ae?.classList.contains('ck')?'.ck':'.e';
+  const ae=document.activeElement,f=ae?.closest?.('.card')?.dataset.id,fs=ae?.dataset?.i!=null?`[data-i="${ae.dataset.i}"]`:ae?.classList.contains('ck')?'.ck':ae?.classList.contains('fold')?'.fold':'.e';
   const els=new Map(all('.list .card').map(e=>[e.dataset.id,e]));
   const was=new Map([...els].map(([id,e])=>[id,{r:e.getBoundingClientRect(),c:e.closest('.col').dataset.c}])),box=lists.map(l=>l.getBoundingClientRect());
   live.forEach(m=>m.cancel());live=[];
@@ -174,7 +178,7 @@ function drawCards(){
     all('.col')[c].querySelector('h2 span').textContent=l.length;
     l.forEach((x,i)=>{let e=els.get(x.id);els.delete(x.id);
       if(!e){e=document.createElement('div');e.className='card';e.draggable=true;e.dataset.id=x.id}
-      fill(e,cardHtml(x,c));if(lists[c].children[i]!==e)lists[c].insertBefore(e,lists[c].children[i]||null)});
+      fill(e,cardHtml(x,c));e.classList.toggle('shut',!!x.shut);e.querySelector('.fold')?.setAttribute('aria-expanded',!x.shut);if(lists[c].children[i]!==e)lists[c].insertBefore(e,lists[c].children[i]||null)});
   });
   for(const[id,e]of els){e.remove();if(!same||calm.matches)continue;const q=was.get(id).r;e.classList.add('ghost');e.style.cssText=`left:${q.left}px;top:${q.top}px;width:${q.width}px`;document.body.append(e);move(e,[{},{opacity:0,transform:'scale(.94)'}],180).onfinish=()=>e.remove()}
   if(!same){if(board)move($('cols'),[{opacity:0,transform:'translateY(8px)'},{}])}
@@ -255,7 +259,7 @@ all('.col').forEach((el,c)=>{
   const form=el.querySelector('form');if(form)form.onsubmit=async e=>{e.preventDefault();const i=$('a-'+c),text=i.value.trim();if(!text||!board)return;i.value='';
     if(!await save(()=>put('cards',{id:nid(),board,text,col:c,pos:Date.now()}))&&!i.value)i.value=text};
   el.onclick=e=>{const k=e.target.closest('.card');if(!k)return;
-    if(e.target.closest('.e'))openEd('cards',k.dataset.id);else if(e.target.closest('.ck'))patch('cards',k.dataset.id,{col:c===2?1:c+1,pos:Date.now()})};
+    if(e.target.closest('.e'))openEd('cards',k.dataset.id);else if(e.target.closest('.fold'))patch('cards',k.dataset.id,{shut:!k.classList.contains('shut')});else if(e.target.closest('.ck'))patch('cards',k.dataset.id,{col:c===2?1:c+1,pos:Date.now()})};
   el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('e')){e.preventDefault();e.target.click()}};
   el.onchange=e=>{const i=e.target.dataset.i,k=e.target.closest('.card');if(i==null||!k)return;const x=S.cards.find(y=>y.id===k.dataset.id);if(x)patch('cards',x.id,{list:listOf(x).map((t,n)=>n===+i?{...t,d:e.target.checked}:t)})};
   el.ondragstart=e=>{const k=e.target.closest?.('.card');if(k){drag=k.dataset.id;const q=k.getBoundingClientRect();grab={x:e.clientX-q.left,y:e.clientY-q.top};setTimeout(()=>k.classList.add('drag'));e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','')}};
